@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/Landing.css';
-import bubbleBg from '../assets/iridescent_bubbles_bg_1776131377332.png'; // Using the generated asset
+import bubbleBg from '../assets/bubble-bg.png';
 
 const LandingPage = () => {
   const navigate = useNavigate();

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../config/supabaseClient';
+import { profileService } from '../api/profileService';
 import { Save, ArrowLeft, Upload, Image as ImageIcon, Type, Palette, Pencil, X } from 'lucide-react';
-import LoadingModal from '../components/LoadingModal';
+import LoadingModal from '../../../shared/components/LoadingModal';
+import '../styles/Profile.css';
 
 const EditProfilePage = ({ user }) => {
   const navigate = useNavigate();
@@ -33,13 +34,7 @@ const EditProfilePage = ({ user }) => {
     if (!user) return;
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('profile')
-        .select('*')
-        .eq('profileEmail', user.accountEmail)
-        .single();
-
-      if (error && error.code !== 'PGRST116') throw error;
+      const data = await profileService.fetchProfile(user.accountEmail);
 
       if (data) {
         setProfileID(data.profileID);
@@ -103,19 +98,7 @@ const EditProfilePage = ({ user }) => {
         coverURL
       };
 
-      let result;
-      if (profileID) {
-        result = await supabase
-          .from('profile')
-          .update(updateData)
-          .eq('profileID', profileID);
-      } else {
-        result = await supabase
-          .from('profile')
-          .insert([updateData]);
-      }
-
-      if (result.error) throw result.error;
+      await profileService.updateProfile(user.accountEmail, updateData);
 
       alert('Profile updated successfully!');
       navigate('/profile');
@@ -333,281 +316,6 @@ const EditProfilePage = ({ user }) => {
           </div>
         </div>
       )}
-
-      <style>{`
-        .profile-page-container {
-          max-width: 900px;
-          margin: 0 auto;
-          padding: 40px 20px;
-          display: flex;
-          flex-direction: column;
-          gap: 30px;
-        }
-        .blurred-bg {
-          filter: blur(8px);
-          pointer-events: none;
-        }
-        .customize-title {
-          font-size: 3.5rem;
-          font-weight: 800;
-          background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          margin: 0;
-        }
-        .btn-back-pill {
-          background: #ffadb7;
-          border: none;
-          padding: 10px 25px;
-          border-radius: 50px;
-          color: white;
-          font-weight: 700;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          cursor: pointer;
-        }
-        .profile-card {
-          padding: 50px;
-          border-radius: 40px;
-          background: rgba(255, 255, 255, 0.85);
-          display: flex;
-          flex-direction: column;
-          gap: 40px;
-          transition: filter 0.3s;
-        }
-        .avatar-preview-container {
-          display: flex;
-          gap: 60px;
-          align-items: center;
-        }
-        .avatar-circle {
-          width: 180px;
-          height: 180px;
-          border-radius: 50%;
-          border: 12px solid #8b0000;
-          overflow: hidden;
-          background: white;
-        }
-        .avatar-circle img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-        .avatar-controls {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-          flex: 1;
-        }
-        .control-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background: rgba(0,0,0,0.05);
-          padding: 12px 20px;
-          border-radius: 12px;
-          width: 250px;
-          align-self: flex-end;
-        }
-        .color-picker-input {
-          cursor: pointer;
-          border: none;
-          width: 30px;
-          height: 30px;
-          padding: 0;
-          background: none;
-        }
-        .form-sections {
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
-        }
-        .upload-input-group {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background: rgba(0,0,0,0.05);
-          padding: 12px 20px;
-          border-radius: 12px;
-          width: 300px;
-        }
-        .btn-upload {
-          background: none;
-          border: none;
-          color: #666;
-          cursor: pointer;
-        }
-        .profile-input-group {
-          background: rgba(0,0,0,0.05);
-          padding: 15px 25px;
-          border-radius: 15px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .field-label {
-          font-weight: 700;
-          min-width: 80px;
-          color: #444;
-        }
-        .field-value-display {
-          font-size: 1rem;
-          font-weight: 700;
-        }
-        .email-locked {
-          color: #888;
-          font-weight: 400;
-        }
-        .locked-label {
-          font-size: 0.8rem;
-          color: #bbb;
-        }
-        .edit-icon-btn {
-          color: #bbb;
-          cursor: pointer;
-          transition: color 0.2s;
-        }
-        .edit-icon-btn:hover {
-          color: #ff9a9e;
-        }
-        .icon-color-indicator {
-          width: 30px;
-          height: 30px;
-          border: none;
-          padding: 0;
-          cursor: pointer;
-          border-radius: 6px;
-        }
-        .btn-save-bottom {
-          background: #ffadb7;
-          border: none;
-          padding: 15px 40px;
-          border-radius: 50px;
-          color: white;
-          font-weight: 700;
-          font-size: 1.2rem;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          cursor: pointer;
-          box-shadow: 0 4px 20px rgba(255, 173, 183, 0.4);
-        }
-
-        /* MODAL STYLES */
-        .modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: rgba(0,0,0,0.1);
-          backdrop-filter: blur(8px);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          z-index: 1000;
-        }
-        .modal-window {
-          background: white;
-          width: 500px;
-          border-radius: 20px;
-          padding: 40px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-        }
-        .modal-title {
-          font-size: 2.2rem;
-          font-weight: 800;
-          background: linear-gradient(90deg, #ff9a9e 0%, #d291bc 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          text-align: center;
-          margin-bottom: 30px;
-        }
-        .modal-input-wrapper {
-          background: rgba(0,0,0,0.05);
-          border-radius: 12px;
-          padding: 20px;
-          position: relative;
-        }
-        .modal-input {
-          width: 100%;
-          background: none;
-          border: none;
-          font-size: 1.2rem;
-          outline: none;
-          color: #444;
-        }
-        .bio-textarea {
-          height: 120px;
-          resize: none;
-        }
-        .char-limit-hint {
-          position: absolute;
-          bottom: 10px;
-          right: 15px;
-          font-size: 0.8rem;
-          color: #bbb;
-        }
-        .modal-footer {
-          display: flex;
-          justify-content: space-between;
-          margin-top: 30px;
-        }
-        .modal-header-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-        }
-        .close-x {
-          color: #ff9a9e;
-          cursor: pointer;
-        }
-        .upload-zone {
-          background: rgba(0,0,0,0.05);
-          border-radius: 20px;
-          padding: 60px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 15px;
-          margin-bottom: 30px;
-        }
-        .upload-icon-large {
-          color: #ddd;
-        }
-        .upload-hint {
-          color: #999;
-          font-weight: 600;
-        }
-        .modal-footer-centered {
-          display: flex;
-          justify-content: center;
-        }
-        .modal-btn {
-          padding: 10px 30px;
-          border-radius: 50px;
-          border: none;
-          font-weight: 700;
-          cursor: pointer;
-          transition: transform 0.2s;
-        }
-        .modal-btn:hover {
-          transform: scale(1.05);
-        }
-        .cancel {
-          background: #ffe5e5;
-          color: #ff9a9e;
-        }
-        .ok {
-          background: #ffadb7;
-          color: white;
-          box-shadow: 0 4px 15px rgba(255, 173, 183, 0.4);
-        }
-        .choose-file-btn {
-          font-size: 1.1rem;
-        }
-      `}</style>
     </div>
   );
 };

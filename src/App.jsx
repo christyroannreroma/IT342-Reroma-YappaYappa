@@ -1,17 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { supabase } from './config/supabaseClient';
-import BubbleBackground from './components/BubbleBackground';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import BlogPreview from './components/BlogPreview';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import BlogFeedPage from './pages/BlogFeedPage';
-import ProfilePage from './pages/ProfilePage';
-import EditProfilePage from './pages/EditProfilePage';
-import CreateBlogPage from './pages/CreateBlogPage';
-import LandingPage from './pages/LandingPage';
+import { supabase } from './shared/config/supabaseClient';
+import { authService, LoginPage, RegisterPage } from './features/auth';
+import { Hero, LandingPage } from './features/landing';
+import { BlogFeedPage, BlogPreview, CreateBlogPage } from './features/blog';
+import { EditProfilePage, ProfilePage } from './features/profile';
+import BubbleBackground from './shared/components/BubbleBackground';
+import Navbar from './shared/components/Navbar';
 
 const Home = () => (
   <>
@@ -30,53 +25,9 @@ const AppContent = ({ user, setUser }) => {
     // Listen for Supabase Auth state changes (specifically for OAuth/Google)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
-        const email = session.user.email;
-        
         try {
-          // 1. Check if account already exists in custom table
-          const { data: existingAccount, error: accFetchError } = await supabase
-            .from('account')
-            .select('*')
-            .eq('accountEmail', email)
-            .single();
-
-          if (accFetchError && accFetchError.code !== 'PGRST116') throw accFetchError;
-
-          if (!existingAccount) {
-            // 2. Auto-register new Google user in custom tables
-            const { data: newAccount, error: accInsertError } = await supabase
-              .from('account')
-              .insert([{ 
-                accountEmail: email, 
-                accountPassword: 'OAUTH_USER_' + Math.random().toString(36).slice(-8) 
-              }])
-              .select()
-              .single();
-
-            if (accInsertError) throw accInsertError;
-
-            // 3. Create profile with "Username + random numbers" logic
-            const randomNum = Math.floor(10000 + Math.random() * 90000);
-            const handle = `@Username${randomNum}`;
-            const avatar = session.user.user_metadata?.avatar_url || '';
-
-            const { error: profInsertError } = await supabase
-              .from('profile')
-              .insert([{ 
-                profileEmail: email, 
-                profileUser: handle,
-                profileBio: 'Expressing my style with YappaYappa!',
-                avatarURL: avatar,
-                profileRole: 'Member'
-              }]);
-
-            if (profInsertError) throw profInsertError;
-
-            setUser(newAccount);
-          } else {
-            // Existing user
-            setUser(existingAccount);
-          }
+          const syncedUser = await authService.syncOAuthUser(session.user);
+          setUser(syncedUser);
 
           // Navigate to feed after successful sync
           if (location.pathname === '/signin' || location.pathname === '/register' || location.pathname === '/') {

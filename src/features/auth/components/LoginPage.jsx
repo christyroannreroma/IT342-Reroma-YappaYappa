@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Auth.css';
-import { supabase } from '../config/supabaseClient';
-import LoadingModal from '../components/LoadingModal';
+import { authService } from '../api/authService';
+import LoadingModal from '../../../shared/components/LoadingModal';
 
 const StarOutline = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={`star-sticker ${className}`}>
@@ -11,46 +11,26 @@ const StarOutline = ({ className }) => (
   </svg>
 );
 
-const RegisterPage = () => {
+const LoginPage = ({ setUser }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
-      // 1. Create the account
-      const { data: accountData, error: accountError } = await supabase
-        .from('account')
-        .insert([{ accountEmail: email, accountPassword: password }])
-        .select()
-        .single();
-
-      if (accountError) throw accountError;
-
-      // 2. Create the associated profile with the username
-      const { error: profileError } = await supabase
-        .from('profile')
-        .insert([{ 
-          profileEmail: email, 
-          profileUser: username.startsWith('@') ? username : `@${username}`,
-          profileRole: 'Member'
-        }]);
-
-      if (profileError) throw profileError;
-
-      alert('Registration successful! Please login.');
-      navigate('/signin');
+      const data = await authService.login(username, password);
+      setUser(data);
+      navigate('/feed');
     } catch (err) {
       setError(err.message);
-      console.error('Error registering:', err);
+      console.error('Error logging in:', err);
     } finally {
       setLoading(false);
     }
@@ -59,13 +39,7 @@ const RegisterPage = () => {
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin
-        }
-      });
-      if (error) throw error;
+      await authService.signInWithGoogle();
     } catch (err) {
       console.error('Google Sign-in Error:', err);
       setError('Could not initiate Google Sign-in. Please try again.');
@@ -80,15 +54,15 @@ const RegisterPage = () => {
       
       {loading && (
         <LoadingModal 
-          title="Initializing Your Account" 
-          message="Creating your profile shortly. Please wait." 
+          title="Authenticating" 
+          message="Signing you into your account shortly. Please wait." 
         />
       )}
-
-      <h1 className="auth-title">Welcome</h1>
+      
+      <h1 className="auth-title">Welcome Back</h1>
 
       <div className="auth-card">
-        <form className="auth-left" onSubmit={handleRegister}>
+        <form className="auth-left" onSubmit={handleLogin}>
           <div className="form-group">
             <label>Enter Username:</label>
             <div className="input-wrapper">
@@ -102,20 +76,6 @@ const RegisterPage = () => {
               />
             </div>
             <p className="input-hint">Limit to 25 characters</p>
-          </div>
-
-          <div className="form-group">
-            <label>Enter Email Address:</label>
-            <div className="input-wrapper">
-              <input 
-                type="email" 
-                placeholder="@meowlysantos@gmail.com" 
-                className="auth-input" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
           </div>
 
           <div className="form-group">
@@ -133,32 +93,31 @@ const RegisterPage = () => {
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </div>
             </div>
-            <p className="input-hint">Make sure to remember your password!</p>
           </div>
 
           {error && <p className="error-message">{error}</p>}
 
           <button type="submit" className="btn-confirm" disabled={loading}>
-            {loading ? 'Confirming...' : 'Confirm'}
+            {loading ? 'Logging in...' : 'Confirm'}
           </button>
 
           <div className="divider">OR</div>
 
           <div className="google-auth-box">
-            <span className="google-box-text">Sign in with Google</span>
+            <span className="google-box-text">Log in with Google</span>
             <button type="button" className="btn-google-pill" onClick={handleGoogleSignIn}>
               <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" />
             </button>
           </div>
 
           <div className="auth-footer-links">
-            <Link to="/signin">Already have an Account?</Link>
-            <Link to="/signin" style={{ textDecoration: 'underline' }}>Sign In.</Link>
+            <Link to="/register">Don't have an Account Yet?</Link>
+            <Link to="/register" style={{ textDecoration: 'underline' }}>Sign Up.</Link>
           </div>
         </form>
 
         <div className="auth-right">
-          <h2>Sign up</h2>
+          <h2>Login</h2>
           <p>We're glad to have you!</p>
           <Link to="#" className="admin-link-corner">Log in as Admin</Link>
         </div>
@@ -167,4 +126,4 @@ const RegisterPage = () => {
   );
 };
 
-export default RegisterPage;
+export default LoginPage;
