@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Auth.css';
 import { authService } from '../api/authService';
 import LoadingModal from '../../../shared/components/LoadingModal';
@@ -11,34 +9,14 @@ const StarOutline = ({ className }) => (
   </svg>
 );
 
-const LoginPage = ({ setUser }) => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+const LoginPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    try {
-      const data = await authService.login(username, password);
-      setUser(data);
-      navigate('/feed');
-    } catch (err) {
-      setError(err.message);
-      console.error('Error logging in:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
+      setError('');
       await authService.signInWithGoogle();
     } catch (err) {
       console.error('Google Sign-in Error:', err);
@@ -54,72 +32,59 @@ const LoginPage = ({ setUser }) => {
       
       {loading && (
         <LoadingModal 
-          title="Authenticating" 
-          message="Signing you into your account shortly. Please wait." 
+          title="Redirecting" 
+          message="Connecting to Google Accounts... Please choose your account." 
         />
       )}
       
       <h1 className="auth-title">Welcome Back</h1>
 
-      <div className="auth-card">
-        <form className="auth-left" onSubmit={handleLogin}>
-          <div className="form-group">
-            <label>Enter Username:</label>
-            <div className="input-wrapper">
-              <input 
-                type="text" 
-                placeholder="@meowlyyyy" 
-                className="auth-input" 
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-            <p className="input-hint">Limit to 25 characters</p>
+      <div className="auth-card" style={{ maxWidth: '420px', minHeight: 'auto', display: 'flex', justifyContent: 'center', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)' }}>
+        <div className="auth-left" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '30px 24px', gap: '20px' }}>
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', color: '#ff5c8d', fontSize: '1.8rem', margin: '0 0 10px 0' }}>Join the YappaYappa Vibe</h2>
+            <p style={{ color: '#666', fontSize: '0.95rem', lineHeight: '1.4' }}>
+              Express yourself with our Y2K retro blog feed. Strictly authenticated via Google.
+            </p>
           </div>
 
-          <div className="form-group">
-            <label>Enter Password:</label>
-            <div className="input-wrapper">
-              <input 
-                type={showPassword ? "text" : "password"} 
-                className="auth-input" 
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
+          <div className="google-auth-box" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '15px', alignItems: 'center' }}>
+            <button 
+              type="button" 
+              className="btn-confirm" 
+              onClick={handleGoogleSignIn}
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                gap: '12px', 
+                padding: '16px 30px', 
+                fontSize: '1.1rem',
+                background: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+                boxShadow: '0 8px 20px rgba(161, 140, 209, 0.35)',
+                border: 'none',
+                width: '100%',
+                cursor: 'pointer'
+              }}
+            >
+              <img 
+                src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" 
+                alt="Google" 
+                style={{ width: '28px', height: '28px', background: 'white', borderRadius: '50%', padding: '4px' }}
               />
-              <div onClick={() => setShowPassword(!showPassword)} className="password-toggle">
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </div>
-            </div>
-          </div>
-
-          {error && <p className="error-message">{error}</p>}
-
-          <button type="submit" className="btn-confirm" disabled={loading}>
-            {loading ? 'Logging in...' : 'Confirm'}
-          </button>
-
-          <div className="divider">OR</div>
-
-          <div className="google-auth-box">
-            <span className="google-box-text">Log in with Google</span>
-            <button type="button" className="btn-google-pill" onClick={handleGoogleSignIn}>
-              <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" />
+              <span>Sign In with Google</span>
             </button>
           </div>
 
-          <div className="auth-footer-links">
-            <Link to="/register">Don't have an Account Yet?</Link>
-            <Link to="/register" style={{ textDecoration: 'underline' }}>Sign Up.</Link>
-          </div>
-        </form>
+          {error && (
+            <p className="error-message" style={{ background: 'rgba(255,51,102,0.1)', padding: '10px 15px', borderRadius: '8px', border: '1px solid #ff3366', color: '#ff3366', fontSize: '0.85rem' }}>
+              {error}
+            </p>
+          )}
 
-        <div className="auth-right">
-          <h2>Login</h2>
-          <p>We're glad to have you!</p>
-          <Link to="#" className="admin-link-corner">Log in as Admin</Link>
+          <div style={{ fontSize: '0.8rem', color: '#888', textAlign: 'center' }}>
+            Secure login powered by Supabase OAuth & Google.
+          </div>
         </div>
       </div>
     </div>

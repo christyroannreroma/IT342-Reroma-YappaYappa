@@ -109,11 +109,27 @@ const CreateBlogPage = ({ user }) => {
         />
       )}
 
-      <header className="create-header">
-        <h1 className="create-title-main">Create Blog</h1>
-        <button className="btn-post-top" onClick={handlePost} disabled={loading}>
-          Post <Plus size={24} />
+      <header className="create-header" style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '20px' }}>
+        <button 
+          className="btn-back-pill" 
+          onClick={() => navigate('/feed')}
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            padding: '8px 16px', 
+            borderRadius: '20px', 
+            border: '2px solid #ff9ec1', 
+            background: 'white', 
+            color: '#ff5c8d', 
+            cursor: 'pointer',
+            fontWeight: 'bold',
+            gap: '8px'
+          }}
+        >
+          <ArrowLeft size={18} /> Back
         </button>
+        <h1 className="create-title-main" style={{ margin: 0 }}>Create Blog</h1>
       </header>
 
       <div className="create-card glass">
@@ -233,13 +249,31 @@ const CreateBlogPage = ({ user }) => {
           </div>
         </div>
 
-        <div className="create-footer">
-          <p className="footer-hint">
+        <div className="create-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '30px' }}>
+          <p className="footer-hint" style={{ margin: 0, color: '#888', fontSize: '0.85rem' }}>
             Use colors with good contrast so your blog is easy to read.<br />
             Please keep your content respectful and appropriate.
           </p>
-          <button className="btn-back-bottom" onClick={() => navigate('/feed')}>
-            Back <ArrowLeft size={20} />
+          <button 
+            className="btn-confirm" 
+            onClick={handlePost} 
+            disabled={loading}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '8px', 
+              padding: '12px 30px', 
+              fontSize: '1.1rem',
+              fontWeight: 'bold',
+              background: 'linear-gradient(135deg, #ff5c8d 0%, #ff9ec1 100%)',
+              border: 'none',
+              borderRadius: '25px',
+              color: 'white',
+              boxShadow: '0 8px 20px rgba(255, 92, 141, 0.3)',
+              cursor: 'pointer'
+            }}
+          >
+            Post <Plus size={20} />
           </button>
         </div>
       </div>

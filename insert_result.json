@@ -1,0 +1,44 @@
+{
+  "full": {
+    "data": [
+      {
+        "blogID": 10,
+        "blogTitle": "TESTING",
+        "blogDesc": "test body content",
+        "blogImage": "",
+        "blogColor": "#e6f7ff",
+        "blogDate": "2026-05-25",
+        "blogLikes": 0,
+        "authorEmail": "test@example.com",
+        "title_bold": true,
+        "title_font": "Inter, sans-serif",
+        "title_color": "#ff6b6b",
+        "body_bold": false,
+        "body_font": "Inter, sans-serif",
+        "body_color": "#ff9a9e"
+      }
+    ],
+    "error": null
+  },
+  "clean": {
+    "data": [
+      {
+        "blogID": 11,
+        "blogTitle": "TESTING",
+        "blogDesc": "test body content",
+        "blogImage": "",
+        "blogColor": "#e6f7ff",
+        "blogDate": "2026-05-25",
+        "blogLikes": 0,
+        "authorEmail": "test@example.com",
+        "title_bold": null,
+        "title_font": null,
+        "title_color": null,
+        "body_bold": null,
+        "body_font": null,
+        "body_color": null
+      }
+    ],
+    "error": null
+  }
+}

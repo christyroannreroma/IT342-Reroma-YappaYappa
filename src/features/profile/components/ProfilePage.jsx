@@ -40,6 +40,30 @@ const ProfilePage = ({ user }) => {
     loadData();
   }, [viewingEmail]);
 
+  const handleLikeToggle = (blogId, isLiked, newCount) => {
+    // 1. Update the authoredBlogs list locally to keep post counts in sync
+    setAuthoredBlogs(prev => prev.map(post => {
+      if (post.blogID === blogId) {
+        return { ...post, blogLikes: newCount };
+      }
+      return post;
+    }));
+
+    // 2. Recalculate totalHearts instantly in profile header state
+    setProfile(prev => {
+      if (!prev) return prev;
+      const difference = isLiked ? 1 : -1;
+      return {
+        ...prev,
+        totalHearts: Math.max(0, (prev.totalHearts || 0) + difference)
+      };
+    });
+  };
+
+  const handlePostDelete = (deletedId) => {
+    setAuthoredBlogs(prev => prev.filter(b => b.blogID !== deletedId));
+  };
+
   if (loading) {
     return <LoadingModal title="Fetching Profile" message="We're getting your profile ready. Please wait." />;
   }
@@ -90,7 +114,7 @@ const ProfilePage = ({ user }) => {
               
               <div className="user-details-group">
                 <h2 className="profile-username" style={{ color: customTextColor }}>
-                  @{profile?.profileUser || 'username'}
+                  {profile?.profileUser?.startsWith('@') ? profile.profileUser : `@${profile?.profileUser || 'username'}`}
                 </h2>
                 <p className="profile-email-italic">
                   {viewingEmail}
@@ -99,9 +123,12 @@ const ProfilePage = ({ user }) => {
                   {profile?.profileBio || 'supercute kitty<33'}
                 </p>
                 <div className="profile-stats-row">
-                  <span className="stat-item">798 <Heart size={14} className="heart-icon-small" /></span>
+                  <span className="stat-item">
+                    {profile?.totalHearts !== undefined && profile?.totalHearts !== null ? profile.totalHearts : 0}{' '}
+                    <Heart size={14} className="heart-icon-small" />
+                  </span>
                   <span className="dot-spacer">•</span>
-                  <span className="stat-member">Member</span>
+                  <span className="stat-member">{profile?.profileRole || 'Member'}</span>
                 </div>
               </div>
             </div>
@@ -119,6 +146,9 @@ const ProfilePage = ({ user }) => {
                   post={{ ...post, profiles: profile }} 
                   compact={true} 
                   currentUserEmail={user?.accountEmail}
+                  isAdmin={user?.isAdmin}
+                  onLikeToggle={handleLikeToggle}
+                  onPostDelete={handlePostDelete}
                 />
               ))
             ) : (

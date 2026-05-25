@@ -1,3 +1,3 @@
 export { default as LoginPage } from './components/LoginPage';
-export { default as RegisterPage } from './components/RegisterPage';
+export { default as OAuthRegisterPage } from './components/OAuthRegisterPage';
 export { authService } from './api/authService';
